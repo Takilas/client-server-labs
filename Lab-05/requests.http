@@ -1,0 +1,70 @@
+@host = http://localhost:8080/api/v1
+
+### 1. Невалідний пріоритет без токена -> 401 (спочатку потрібен токен)
+POST {{host}}/incidents
+Content-Type: application/json
+
+{"title":"Test incident","description":"desc","priority":"urgent"}
+
+### 2. Реєстрація -> 201
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{"email":"engineer@company.internal","password":"SuperSecretPassword123"}
+
+### 3. Вхід -> 200 + token
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"email":"engineer@company.internal","password":"SuperSecretPassword123"}
+
+### 4. Невірний пароль -> 401
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"email":"engineer@company.internal","password":"wrong-password"}
+
+### 5. Створення з невалідним пріоритетом -> 400
+POST {{host}}/incidents
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{"title":"Overheating","description":"Core temperature reached 85C","priority":"urgent"}
+
+### 6. Створення з валідними даними -> 201
+POST {{host}}/incidents
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{"title":"Overheating on Gateway-01","description":"Core temperature reached 85C","priority":"critical"}
+
+### 7. Список (публічний) -> 200
+GET {{host}}/incidents
+
+### 8. Один інцидент -> 200
+GET {{host}}/incidents/1
+
+### 9. Неіснуючий інцидент -> 404
+GET {{host}}/incidents/9999
+
+### 10. Зміна статусу -> 200
+PATCH {{host}}/incidents/1/status
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{"status":"in_progress"}
+
+### 11. Невалідний статус -> 400
+PATCH {{host}}/incidents/1/status
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{"status":"done"}
+
+### 12. Видалення без токена -> 401
+DELETE {{host}}/incidents/1
+
+### 13. Видалення з токеном -> 204
+DELETE {{host}}/incidents/1
+Authorization: Bearer {{login.response.body.token}}
