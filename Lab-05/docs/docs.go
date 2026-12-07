@@ -489,7 +489,7 @@ var SwaggerInfo = &swag.Spec{
 	Description:      "REST-сервіс обліку технічних інцидентів (Gin + GORM + PostgreSQL + JWT).",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
-	LeftDelim:        "{{",
+	go LeftDelim:        "{{",
 	RightDelim:       "}}",
 }
 
